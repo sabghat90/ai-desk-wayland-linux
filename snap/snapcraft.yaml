@@ -1,7 +1,12 @@
 name: ai-desk-wayland
+title: AI Desk Wayland
 base: core24
 version: "1.0.0"
 summary: Lightweight Wayland desktop client for ChatGPT, Gemini, and Claude
+icon: snap/gui/icon.png
+source-code: https://github.com/sabghat90/ai-desk-wayland-linux
+issues: https://github.com/sabghat90/ai-desk-wayland-linux/issues
+website: https://github.com/sabghat90/ai-desk-wayland-linux
 description: |
   A minimal, unofficial Electron wrapper giving ChatGPT, Gemini, and Claude
   one clean Linux Wayland window with always-on-top pin, persistent login,
