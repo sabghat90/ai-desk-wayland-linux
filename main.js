@@ -250,7 +250,7 @@ function createMainWindow() {
   layoutViews();
   titlebarView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
 
-  ['window:minimize', 'window:toggle-maximize', 'window:close', 'window:toggle-always-on-top', 'nav:back', 'nav:forward', 'nav:reload', 'ai:switch'].forEach((c) => ipcMain.removeAllListeners(c));
+  ['window:minimize', 'window:toggle-maximize', 'window:close', 'window:toggle-always-on-top', 'nav:back', 'nav:forward', 'nav:reload', 'nav:open-external', 'ai:switch'].forEach((c) => ipcMain.removeAllListeners(c));
   ipcMain.on('window:minimize', () => mainWindow && !mainWindow.isDestroyed() && mainWindow.minimize());
   ipcMain.on('window:toggle-maximize', () => mainWindow && !mainWindow.isDestroyed() && (mainWindow.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize()));
   ipcMain.on('window:close', () => mainWindow && !mainWindow.isDestroyed() && mainWindow.close());
@@ -258,6 +258,7 @@ function createMainWindow() {
   ipcMain.on('nav:back', () => appView && appView.webContents.navigationHistory.canGoBack() && appView.webContents.navigationHistory.goBack());
   ipcMain.on('nav:forward', () => appView && appView.webContents.navigationHistory.canGoForward() && appView.webContents.navigationHistory.goForward());
   ipcMain.on('nav:reload', () => appView && appView.webContents.reload());
+  ipcMain.on('nav:open-external', () => { const u = appView && !appView.webContents.isDestroyed() ? appView.webContents.getURL() : ''; if (u && /^https?:\/\//i.test(u)) shell.openExternal(u).catch(() => {}); });
   ipcMain.on('ai:switch', (_e, k) => switchAiApp(k));
 
   const sendMaxState = () => titlebarView && !titlebarView.webContents.isDestroyed() && mainWindow && !mainWindow.isDestroyed() && titlebarView.webContents.send('window:maximized', mainWindow.isMaximized());
@@ -277,6 +278,7 @@ function createMainWindow() {
     if (i.key === '=' || i.key === '+') { e.preventDefault(); applyZoom(zoomFactor + ZOOM_STEP); }
     else if (i.key === '-') { e.preventDefault(); applyZoom(zoomFactor - ZOOM_STEP); }
     else if (i.key === '0') { e.preventDefault(); applyZoom(1.0); }
+    else if (/^[1-9]$/.test(i.key)) { const keys = Object.keys(AI_APPS); const target = keys[Number(i.key) - 1]; if (target) { e.preventDefault(); switchAiApp(target); } }
   });
 
   appView.webContents.setUserAgent(appView.webContents.getUserAgent().replace(/\sElectron\/[^\s]+/i, '').replace(/\sai-desk-wayland\/[^\s]+/i, '').trim());
