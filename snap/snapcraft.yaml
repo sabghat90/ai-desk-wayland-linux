@@ -1,0 +1,37 @@
+name: ai-desk-wayland
+base: core24
+version: "1.0.0"
+summary: Lightweight Wayland desktop client for ChatGPT, Gemini, and Claude
+description: |
+  A minimal, unofficial Electron wrapper giving ChatGPT, Gemini, and Claude
+  one clean Linux Wayland window with always-on-top pin, persistent login,
+  zoom controls, and GNOME-style right-side window buttons.
+
+grade: stable
+confinement: strict
+license: MIT
+
+platforms:
+  amd64:
+
+apps:
+  ai-desk-wayland:
+    command: bin/snap-launch.sh
+    extensions: [gnome]
+    desktop: usr/share/applications/ai-desk-wayland.desktop
+    environment:
+      ELECTRON_FORCE_IS_PACKAGED: "true"
+      TMPDIR: $XDG_RUNTIME_DIR
+    plugs: [network, network-bind, audio-playback, audio-record, camera, screen-inhibit-control, desktop, desktop-legacy, opengl, home, removable-media, unity7, wayland, x11, browser-support]
+
+parts:
+  app:
+    plugin: dump
+    source: .
+    source-type: local
+    stage-packages: [libasound2t64, libatk1.0-0t64, libatk-bridge2.0-0t64, libcups2t64, libdrm2, libgbm1, libgtk-3-0t64, libnotify4, libnspr4, libnss3, libpango-1.0-0, libsecret-1-0, libx11-xcb1, libxcomposite1, libxdamage1, libxfixes3, libxkbcommon0, libxrandr2, libxss1, libxtst6]
+    organize:
+      snap/gui/ai-desk-wayland.desktop: usr/share/applications/ai-desk-wayland.desktop
+      snap/gui/icon.png: usr/share/icons/hicolor/256x256/apps/ai-desk-wayland.png
+      snap/local/snap-launch.sh: bin/snap-launch.sh
+    prime: [main.js, package.json, titlebar.html, titlebar-preload.js, assets/**, node_modules/electron/dist/**, bin/snap-launch.sh, usr/**, lib/**, -node_modules/electron/dist/chrome-sandbox]

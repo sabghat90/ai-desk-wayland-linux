@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=AI Desk Wayland
+Comment=Lightweight Wayland desktop client for ChatGPT, Gemini, and Claude
+Exec=ai-desk-wayland %U
+Icon=${SNAP}/usr/share/icons/hicolor/256x256/apps/ai-desk-wayland.png
+Terminal=false
+Type=Application
+Categories=Utility;Network;Development;
+StartupWMClass=ai-desk-wayland
