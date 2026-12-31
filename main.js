@@ -144,7 +144,23 @@ function createTabView(key) {
   });
   view.webContents.setUserAgent(view.webContents.getUserAgent().replace(/\sElectron\/[^\s]+/i, '').replace(/\sai-desk-wayland\/[^\s]+/i, '').trim());
   view.webContents.setWindowOpenHandler(({ url }) => {
-    if (isAllowedUrl(url)) return { action: 'allow' };
+    if (isAllowedUrl(url)) {
+      if (/(accounts\.google\.com|auth0\.com|\/oauth|\/signin|\/login)/i.test(url)) {
+        return { action: 'allow' };
+      }
+      const matchTab = /chatgpt\.com/i.test(url) ? 'chatgpt'
+        : /gemini\.google\.com/i.test(url) ? 'gemini'
+        : /claude\.ai/i.test(url) ? 'claude'
+        : null;
+      if (matchTab) {
+        switchAiApp(matchTab);
+        const tv = tabViews.get(matchTab);
+        if (tv && !tv.webContents.isDestroyed()) tv.webContents.loadURL(url);
+      } else {
+        view.webContents.loadURL(url);
+      }
+      return { action: 'deny' };
+    }
     shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
