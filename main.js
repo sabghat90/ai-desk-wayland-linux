@@ -59,6 +59,7 @@ const ZOOM_STEP = 0.1;
 let mainWindow = null;
 let titlebarView = null;
 let appView = null;
+const tabViews = new Map();
 let tray = null;
 let isQuitting = false;
 let activeApp = 'chatgpt';
@@ -127,16 +128,54 @@ function setAlwaysOnTop(enabled) {
   saveState(); sendTitlebarState(); buildAppMenu(); updateTrayMenu();
 }
 
+function createTabView(key) {
+  const view = new WebContentsView({
+    webPreferences: { partition: 'persist:ai-desk', contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, backgroundThrottling: false },
+  });
+  view.webContents.on('did-finish-load', () => { view.webContents.setZoomFactor(zoomFactor); if (view === appView) { scheduleLayout(); sendTitlebarState(); } });
+  view.webContents.on('did-navigate', () => { if (view === appView) sendTitlebarState(); });
+  view.webContents.on('did-navigate-in-page', () => { if (view === appView) sendTitlebarState(); });
+  view.webContents.on('before-input-event', (e, i) => {
+    if (i.type !== 'keyDown' || (!i.control && !i.meta)) return;
+    if (i.key === '=' || i.key === '+') { e.preventDefault(); applyZoom(zoomFactor + ZOOM_STEP); }
+    else if (i.key === '-') { e.preventDefault(); applyZoom(zoomFactor - ZOOM_STEP); }
+    else if (i.key === '0') { e.preventDefault(); applyZoom(1.0); }
+    else if (/^[1-9]$/.test(i.key)) { const keys = Object.keys(AI_APPS); const target = keys[Number(i.key) - 1]; if (target) { e.preventDefault(); switchAiApp(target); } }
+  });
+  view.webContents.setUserAgent(view.webContents.getUserAgent().replace(/\sElectron\/[^\s]+/i, '').replace(/\sai-desk-wayland\/[^\s]+/i, '').trim());
+  view.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAllowedUrl(url)) return { action: 'allow' };
+    shell.openExternal(url).catch(() => {});
+    return { action: 'deny' };
+  });
+  mainWindow.contentView.addChildView(view);
+  tabViews.set(key, view);
+  view.webContents.loadURL(AI_APPS[key].url);
+  return view;
+}
+
+function showTabView(key) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const view = tabViews.has(key) ? tabViews.get(key) : createTabView(key);
+  appView = view;
+  for (const [k, v] of tabViews.entries()) {
+    if (v && !v.webContents.isDestroyed()) v.setVisible(k === key);
+  }
+  scheduleLayout();
+}
+
 function switchAiApp(key) {
   if (!AI_APPS[key]) return;
   activeApp = key;
+  showTabView(key);
   saveState(); sendTitlebarState(); buildAppMenu(); updateTrayMenu();
-  if (appView && !appView.webContents.isDestroyed()) appView.webContents.loadURL(AI_APPS[key].url);
 }
 
 function applyZoom(nextZoom) {
   zoomFactor = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(nextZoom * 100) / 100));
-  if (appView && !appView.webContents.isDestroyed()) appView.webContents.setZoomFactor(zoomFactor);
+  for (const v of tabViews.values()) {
+    if (v && !v.webContents.isDestroyed()) v.webContents.setZoomFactor(zoomFactor);
+  }
   saveState();
 }
 
@@ -244,10 +283,8 @@ function createMainWindow() {
   if (keepAwake) sleepBlockerId = powerSaveBlocker.start('prevent-display-sleep');
 
   titlebarView = new WebContentsView({ webPreferences: { contextIsolation: true, nodeIntegration: false, preload: path.join(__dirname, 'titlebar-preload.js') } });
-  appView = new WebContentsView({ webPreferences: { partition: 'persist:ai-desk', contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true, backgroundThrottling: false } });
   mainWindow.contentView.addChildView(titlebarView);
-  mainWindow.contentView.addChildView(appView);
-  layoutViews();
+  showTabView(activeApp);
   titlebarView.webContents.loadFile(path.join(__dirname, 'titlebar.html'));
 
   ['window:minimize', 'window:toggle-maximize', 'window:close', 'window:toggle-always-on-top', 'nav:back', 'nav:forward', 'nav:reload', 'nav:open-external', 'ai:switch'].forEach((c) => ipcMain.removeAllListeners(c));
@@ -270,27 +307,9 @@ function createMainWindow() {
   mainWindow.on('close', (e) => { saveState(); if (!isQuitting && tray) { e.preventDefault(); mainWindow.hide(); } });
 
   titlebarView.webContents.once('did-finish-load', () => { scheduleLayout(); sendMaxState(); sendTitlebarState(); });
-  appView.webContents.on('did-finish-load', () => { appView.webContents.setZoomFactor(zoomFactor); scheduleLayout(); sendTitlebarState(); });
-  appView.webContents.on('did-navigate', sendTitlebarState);
-  appView.webContents.on('did-navigate-in-page', sendTitlebarState);
-  appView.webContents.on('before-input-event', (e, i) => {
-    if (i.type !== 'keyDown' || (!i.control && !i.meta)) return;
-    if (i.key === '=' || i.key === '+') { e.preventDefault(); applyZoom(zoomFactor + ZOOM_STEP); }
-    else if (i.key === '-') { e.preventDefault(); applyZoom(zoomFactor - ZOOM_STEP); }
-    else if (i.key === '0') { e.preventDefault(); applyZoom(1.0); }
-    else if (/^[1-9]$/.test(i.key)) { const keys = Object.keys(AI_APPS); const target = keys[Number(i.key) - 1]; if (target) { e.preventDefault(); switchAiApp(target); } }
-  });
-
-  appView.webContents.setUserAgent(appView.webContents.getUserAgent().replace(/\sElectron\/[^\s]+/i, '').replace(/\sai-desk-wayland\/[^\s]+/i, '').trim());
-  appView.webContents.setWindowOpenHandler(({ url }) => {
-    if (isAllowedUrl(url)) return { action: 'allow' };
-    shell.openExternal(url).catch(() => {});
-    return { action: 'deny' };
-  });
 
   if (state.maximized) mainWindow.maximize();
   buildAppMenu(); createTray();
-  appView.webContents.loadURL(AI_APPS[activeApp].url);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
