@@ -61,6 +61,17 @@ snapcraft register ai-desk-wayland
 snapcraft upload --release=edge ~/wayland-snaps/builds/ai-desk-wayland_1.0.0_amd64.snap
 ```
 
+## Resource Usage (Measured)
+
+Measured on a 4-core Linux Wayland system (real RAM from cgroup v2 `memory.stat` `anon` + `shmem`; CPU from a 2s `/proc` sample on a 400% max 4-core scale) with `backgroundThrottling: true` and 10-minute idle tab hibernation enabled:
+
+| State | Processes | Real RAM | Live CPU% |
+| :--- | ---: | ---: | ---: |
+| **Open (active window)** | 9 | 363.1 MiB | 3.6% |
+| **Closed to tray (background)** | 9 | 373.3 MiB | **1.0%** |
+
+> Across all 6 `*-wayland` snaps running simultaneously, closing them to the tray dropped combined live CPU from **51.3% → 2.6%** (~95% reduction, <0.7% of total 4-core capacity). Inactive tabs hibernate automatically after 10 minutes hidden.
+
 ## Disclaimer
 
 `ai-desk-wayland` is an **unofficial** community wrapper around `chatgpt.com`, `gemini.google.com`, and `claude.ai`. It is not affiliated with, endorsed by, or sponsored by OpenAI, Google LLC, or Anthropic.
