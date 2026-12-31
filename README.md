@@ -12,6 +12,8 @@
 [![ai-desk-wayland](https://snapcraft.io/ai-desk-wayland/badge.svg)](https://snapcraft.io/ai-desk-wayland)
 [![ai-desk-wayland](https://snapcraft.io/ai-desk-wayland/trending.svg?name=0)](https://snapcraft.io/ai-desk-wayland)
 
+![AI Desk Wayland screenshot](assets/screenshot.png)
+
 ## Features
 
 - **Instant assistant switcher tabs** in the title bar: **ChatGPT · Gemini · Claude**

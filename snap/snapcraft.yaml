@@ -12,6 +12,27 @@ description: |
   one clean Linux Wayland window with always-on-top pin, persistent login,
   zoom controls, and GNOME-style right-side window buttons.
 
+  Features:
+  - Quick switcher tabs for ChatGPT, Gemini & Claude
+  - Persistent logins for every site in one window
+  - Native Wayland support with GNOME-style right-side window controls
+  - Always-on-top pin, keep screen awake, persistent zoom & cache reset
+
+  Install:
+    sudo snap install ai-desk-wayland
+
+  Optional permissions (for voice/screen-inhibit):
+    sudo snap connect ai-desk-wayland:audio-record
+    sudo snap connect ai-desk-wayland:screen-inhibit-control
+
+  Update:
+    sudo snap refresh ai-desk-wayland
+
+  Keyboard shortcuts:
+    Ctrl+= / Ctrl+- / Ctrl+0  Zoom in / out / reset
+    Ctrl+R                    Reload
+    Ctrl+Q                    Quit completely
+
 grade: stable
 confinement: strict
 license: MIT
