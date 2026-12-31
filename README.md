@@ -25,7 +25,7 @@
 ### From the Snap Store
 
 ```bash
-sudo snap install ai-desk-wayland --edge
+sudo snap install ai-desk-wayland
 ```
 
 ### Run from Source
