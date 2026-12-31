@@ -1,20 +1,63 @@
 # ai-desk-wayland
 
-Lightweight Wayland desktop wrapper with quick switcher tabs for **ChatGPT**, **Gemini**, and **Claude** — zero DOM injection.
+> A lightweight, unofficial Wayland desktop client for **ChatGPT**, **Gemini**, and **Claude** on Linux — all in one clean window with zero DOM injection.
 
-## Run from Source
+![Platform](https://img.shields.io/badge/platform-Linux%20(Wayland%20%7C%20X11)-informational)
+![Electron](https://img.shields.io/badge/electron-37-47848F)
+![Snap](https://img.shields.io/badge/snap-core24%20%7C%20strict-82BEA0)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+## Features
+
+- **Instant assistant switcher tabs** in the title bar: **ChatGPT · Gemini · Claude**
+- **Persistent logins for every site** (`persist:ai-desk`) — stay signed in to ChatGPT, Gemini, and Claude simultaneously
+- **Native Wayland support** (`core24` + `extensions: [gnome]` for Snap packaging)
+- **Zero DOM injection** — uses Electron `BaseWindow` with separate `WebContentsView`s
+- **GNOME-matching custom title bar** — right-side **Minimize / Maximize / Close** and **Always-on-top pin**, left-side **Back / Forward / Reload**
+- **Keep screen awake** (`powerSaveBlocker`) toggle
+- **Persistent zoom** (`Ctrl+=` / `Ctrl+-` / `Ctrl+0`, clamped `50%–250%`)
+- **Clear Cache & Sign Out** — confirmation dialog that resets cookies, local storage, service workers, IndexedDB, and HTTP cache
+
+## Installation
+
+### From the Snap Store
 
 ```bash
+sudo snap install ai-desk-wayland --edge
+```
+
+### Run from Source
+
+```bash
+git clone https://github.com/sabghat90/ai-desk-wayland-linux.git
+cd ai-desk-wayland-linux
 npm install
 ./launch.sh
 ```
 
-## Build & Publish Snap
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+=` / `Ctrl++` | Zoom in |
+| `Ctrl+-` | Zoom out |
+| `Ctrl+0` | Reset zoom |
+| `Ctrl+R` | Reload |
+| `Ctrl+Q` | Quit completely (instead of minimizing to tray) |
+
+## Building & Publishing the Snap
 
 ```bash
 ~/wayland-snaps/build-in-warm-lxd.sh .
+snapcraft login
 snapcraft register ai-desk-wayland
 snapcraft upload --release=edge ~/wayland-snaps/builds/ai-desk-wayland_1.0.0_amd64.snap
 ```
 
-MIT License. Unofficial wrapper; not affiliated with OpenAI, Google, or Anthropic.
+## Disclaimer
+
+`ai-desk-wayland` is an **unofficial** community wrapper around `chatgpt.com`, `gemini.google.com`, and `claude.ai`. It is not affiliated with, endorsed by, or sponsored by OpenAI, Google LLC, or Anthropic.
+
+## License
+
+[MIT](LICENSE)
