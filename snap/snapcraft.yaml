@@ -8,15 +8,23 @@ source-code: https://github.com/sabghat90/ai-desk-wayland-linux
 issues: https://github.com/sabghat90/ai-desk-wayland-linux/issues
 website: https://github.com/sabghat90/ai-desk-wayland-linux
 description: |
-  A minimal, unofficial Electron wrapper giving ChatGPT, Gemini, and Claude
-  one clean Linux Wayland window with always-on-top pin, persistent login,
-  zoom controls, and GNOME-style right-side window buttons.
+  A minimal, unofficial Electron 37 desktop client for ChatGPT, Gemini, and
+  Claude built for native Linux Wayland — crisp at fractional scaling (no
+  XWayland blur), strictly confined on core24, with zero DOM injection.
+
+  Why it stands out:
+  - Native Wayland (--ozone-platform=wayland) with X11 fallback on core24 + gnome
+  - Zero DOM injection (BaseWindow + separate WebContentsViews)
+  - Hardened security: strict confinement, sandboxed renderers, contextIsolation,
+    and explicit host & permission allowlists
+  - Low background usage: backgroundThrottling enabled + 10-min idle tab
+    hibernation (measured: 3.6% open -> 1.0% CPU closed to tray)
+  - Lean ~102 MB trimmed build sharing host GNOME & Mesa runtimes
 
   Features:
-  - Quick switcher tabs for ChatGPT, Gemini & Claude
-  - Persistent logins for every site in one window
-  - Native Wayland support with GNOME-style right-side window controls
-  - Always-on-top pin, keep screen awake, persistent zoom & cache reset
+  - Quick switcher tabs for ChatGPT, Gemini & Claude with persistent logins
+  - GNOME-style right-side window controls, always-on-top pin & keep awake
+  - Persistent zoom (50%-250%) and safe Clear Cache & Sign Out
 
   Install:
     sudo snap install ai-desk-wayland

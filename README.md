@@ -14,6 +14,16 @@
 
 ![AI Desk Wayland screenshot](assets/screenshot.png)
 
+## Why `ai-desk-wayland`?
+
+Many unofficial Linux Electron wrappers default to XWayland (causing blurry text on fractional scaling), stay on older bases (`core18`/`core20`/`core22`), inject brittle CSS/JS into the page, or burn CPU in the background. `ai-desk-wayland` is built differently:
+
+- **Native Wayland (no XWayland blur):** Launches with `--ozone-platform=wayland` (falls back gracefully on X11) on `core24` + `extensions: [gnome]` for crisp rendering at 125%/150% scaling.
+- **Zero DOM injection:** Uses Electron 37's `BaseWindow` + separate `WebContentsView`s — **0** calls to `executeJavaScript` or `insertCSS` — so ChatGPT, Gemini, or Claude UI updates won't break the app.
+- **Hardened & strictly confined:** Snap `confinement: strict` on Ubuntu 24.04 (`core24`), plus renderer hardening (`contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`), explicit host allowlist (`ALLOWED_HOST_SUFFIXES`), and explicit permission allowlist (`ALLOWED_PERMISSIONS`). External links open safely in your default browser.
+- **Low background CPU & smart RAM:** `backgroundThrottling: true` cuts idle CPU when hidden in the tray, and inactive AI tabs automatically hibernate after 10 minutes (reloading their last URL when you switch back).
+- **Lean, modern package:** Trimmed Electron 37.10.3 build (~**102 MB** `.snap`) sharing the host `gnome-46-2404` and `mesa-2404` runtimes.
+
 ## Features
 
 - **Instant assistant switcher tabs** in the title bar: **ChatGPT · Gemini · Claude**
